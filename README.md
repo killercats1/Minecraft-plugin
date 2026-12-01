@@ -267,6 +267,42 @@ Three crates come ready: **Vote** (money, iron, food, diamonds, a chance at a Ra
   commands: ['crate givekey {player} vote 1']
 ```
 
+## Quests (`/quests`)
+
+Every player gets 3 daily quests and 2 weekly quests, picked at random from `quests.pool` (mining, chopping, farming, mob kills, fishing, walking, crafting, building and active playtime). Progress is saved in the database and the reward is paid the moment a quest is done. Finishing all daily quests gives a bonus Vote key.
+
+Daily quests pay a little money, weekly quests and the bonus pay crate keys, so quests don't flood the economy. Blocks a player placed themselves don't count when broken again, crops only count when fully grown, creative mode never counts, and the same player kill only counts once every 10 minutes. Daily quests reset at midnight and weekly ones on Monday (set `quests.timezone` if the host runs in another time zone).
+
+`/quests` opens the menu, `/quests list` shows them in chat.
+
+## Playtime (`/playtime`)
+
+Counts active time only: AFK minutes are skipped. Milestones at 1, 10, 25, 50 and 100 hours pay keys (and $500 at 10h), and the 100-hour milestone unlocks a free **[Veteran]** chat tag. A milestone can also run commands, for example a rank-up: `commands: ['lp user {player} parent add member']`.
+
+| Command | What it does |
+|---|---|
+| `/playtime` | Your playtime and the next milestone |
+| `/playtime milestones` | Every milestone and its reward |
+| `/playtime top` | Top 10 |
+| `/playtime <player>` | Someone else's playtime (staff) |
+
+## Cosmetics shop (`/cosmetics`)
+
+Players spend in-game money on **chat tags** (`[Monke]`, `[PvP]`, ...), **chat colors** and **particle trails** (hearts, flames, notes, magic, ...). The money is removed from the economy, so it works as a money sink. Not-owned items need two clicks to buy, so a misclick costs nothing. Everything is under `cosmetics:` in `config.yml`: add your own, change prices, or make one rank-only with `permission:`.
+
+The chat tag goes where `{tag}` is in `chat-format.format`, or in front of the name if the format has no `{tag}`. Tags and colors need ServerCore's chat format, so they don't show while EssentialsX Chat is installed. Trails are hidden for vanished and invisible players.
+
+## Reports (`/report`)
+
+| Command | What it does |
+|---|---|
+| `/report <player> <reason>` | Report a player (online or offline) |
+| `/report bug <what happened>` | Report a bug |
+| `/reports` | Staff: menu of open reports. Left-click goes to where it was reported, shift-left-click goes to the reported player, right-click closes it |
+| `/reports list` / `/reports close <id> [note]` / `/reports tp <id>` | The same in chat (`list` works from the console) |
+
+Staff with `servercore.reports.notify` (helper and up in the rank setup) are alerted in-game and reminded of open reports when they join. The reporter is told when their report is closed. Put a Discord webhook in `reports.discord-webhook-url` to get every report in a channel. Players get a 60-second cooldown and at most 3 open reports.
+
 ## Store (Tebex)
 
 1. Make a free store at [tebex.io](https://www.tebex.io/), choose Minecraft (Java), and install the Tebex plugin (if it doesn't load on 1.8.8, use the older BuycraftX plugin). Run `/tebex secret <key>` in the console.

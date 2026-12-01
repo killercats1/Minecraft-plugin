@@ -27,6 +27,9 @@ public enum TransactionType {
     DISCORD_LINK("&9Discord link reward"),
     VOTE("&bVote reward"),
     CRATE("&dCrate reward"),
+    QUEST("&aQuest reward"),
+    PLAYTIME("&aPlaytime milestone"),
+    COSMETIC("&cCosmetic purchase"),
     ESSENTIALS("&7EssentialsX");
 
     private final String display;
