@@ -49,6 +49,13 @@ public final class ChatFormatter implements Listener {
         if (template == null || template.isEmpty()) {
             template = c.getString("format", "{prefix}{displayname}{suffix}&7: &f{message}");
         }
+        // Cosmetic chat tag: placed where {tag} is, or in front of the name if the format has no {tag}.
+        String tag = plugin.cosmetics() == null ? "" : plugin.cosmetics().chatTag(player);
+        if (template.contains("{tag}")) {
+            template = template.replace("{tag}", tag.replace("{", "").replace("}", ""));
+        } else if (!tag.isEmpty()) {
+            template = template.replace("{displayname}", tag.replace("{", "").replace("}", "") + "{displayname}");
+        }
         if (!template.contains("{message}")) {
             template = template + " {message}";
         }
@@ -63,7 +70,7 @@ public final class ChatFormatter implements Listener {
                 .replace("{name}", player.getName());
         String format = Text.color(filled.replace("%", "%%"))
                 .replace("{displayname}", "%1$s")
-                .replace("{message}", ChatColor.RESET + Text.color(c.getString("message-color", "&f")) + "%2$s");
+                .replace("{message}", ChatColor.RESET + messageColor(player, c) + "%2$s");
         try {
             event.setFormat(format);
         } catch (Exception e) {
@@ -75,5 +82,10 @@ public final class ChatFormatter implements Listener {
         if (colorPermission != null && !colorPermission.isEmpty() && player.hasPermission(colorPermission)) {
             event.setMessage(Text.color(event.getMessage()));
         }
+    }
+
+    private String messageColor(Player player, ConfigurationSection c) {
+        String bought = plugin.cosmetics() == null ? null : plugin.cosmetics().chatColor(player);
+        return bought != null ? bought.replace("%", "") : Text.color(c.getString("message-color", "&f"));
     }
 }

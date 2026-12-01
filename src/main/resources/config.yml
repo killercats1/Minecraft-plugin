@@ -310,8 +310,9 @@ announcer:
 # Not used while EssentialsX Chat is installed (remove EssentialsXChat to use this).
 chat-format:
   enabled: true
-  format: '{prefix}{displayname}{suffix}&7: {message}'
-  # Color of the message text.
+  # {tag} is the cosmetic chat tag from /cosmetics. Without {tag} it goes in front of the name.
+  format: '{tag}{prefix}{displayname}{suffix}&7: {message}'
+  # Color of the message text (a chat color bought in /cosmetics replaces it).
   message-color: '&f'
   # Optional format per rank (LuckPerms primary group), overrides 'format'. Example:
   #   owner: '{prefix}{displayname}&7: &c{message}'
@@ -680,6 +681,232 @@ crates:
           item: {material: TRIPWIRE_HOOK, amount: 3, name: '&53x Rare Crate Key'}
           commands: ['crate givekey {player} rare 3']
 
+# Daily and weekly quests (/quests). Every player gets 'daily-count' quests a day and
+# 'weekly-count' a week, picked at random from the pool. Rewards are paid automatically.
+# Types: BREAK, PLACE, CRAFT (target = block/item names), KILL (target = mob name, ANY_MOB or PLAYER),
+# FISH, WALK (blocks), PLAYTIME (active minutes). Leave 'target' out to count anything.
+# Rewards: money, keys (crate id: amount), commands ({player}), label (text shown in the reward line).
+# Crate keys are recommended over money so quests don't flood the economy.
+quests:
+  enabled: true
+  daily-count: 3
+  weekly-count: 2
+  # Daily reset at midnight and weekly reset on Monday in this timezone (empty = the server's).
+  # Example: America/New_York
+  timezone: ''
+  # The same victim only counts once per this many minutes for KILL PLAYER quests.
+  player-kill-cooldown-minutes: 10
+  # Extra reward for finishing every daily quest. Remove the section to turn it off.
+  all-daily-bonus:
+    keys: {vote: 1}
+  pool:
+    mine_stone:
+      period: daily
+      type: BREAK
+      target: [STONE, COBBLESTONE]
+      amount: 300
+      name: 'Mine 300 stone'
+      reward: {money: 50}
+    mine_coal:
+      period: daily
+      type: BREAK
+      target: COAL_ORE
+      amount: 32
+      name: 'Mine 32 coal ore'
+      reward: {money: 75}
+    chop_wood:
+      period: daily
+      type: BREAK
+      target: [LOG, LOG_2]
+      amount: 64
+      name: 'Chop 64 logs'
+      reward: {money: 50}
+    harvest_wheat:
+      period: daily
+      type: BREAK
+      target: CROPS
+      amount: 64
+      icon: WHEAT
+      name: 'Harvest 64 wheat'
+      reward: {money: 50}
+    kill_zombies:
+      period: daily
+      type: KILL
+      target: ZOMBIE
+      amount: 15
+      name: 'Kill 15 zombies'
+      reward: {money: 75}
+    kill_skeletons:
+      period: daily
+      type: KILL
+      target: SKELETON
+      amount: 15
+      icon: BONE
+      name: 'Kill 15 skeletons'
+      reward: {money: 75}
+    kill_mobs:
+      period: daily
+      type: KILL
+      target: ANY_MOB
+      amount: 30
+      name: 'Kill 30 hostile mobs'
+      reward: {money: 100}
+    fish:
+      period: daily
+      type: FISH
+      amount: 10
+      name: 'Catch 10 fish'
+      reward: {money: 75}
+    walk:
+      period: daily
+      type: WALK
+      amount: 2000
+      name: 'Walk 2,000 blocks'
+      reward: {money: 50}
+    craft_torches:
+      period: daily
+      type: CRAFT
+      target: TORCH
+      amount: 64
+      name: 'Craft 64 torches'
+      reward: {money: 40}
+    play_hour:
+      period: daily
+      type: PLAYTIME
+      amount: 60
+      name: 'Play for 1 hour (not AFK)'
+      reward: {money: 100}
+    weekly_diamonds:
+      period: weekly
+      type: BREAK
+      target: DIAMOND_ORE
+      amount: 20
+      name: 'Mine 20 diamond ore'
+      reward: {keys: {rare: 1}}
+    weekly_mobs:
+      period: weekly
+      type: KILL
+      target: ANY_MOB
+      amount: 300
+      name: 'Kill 300 hostile mobs'
+      reward: {keys: {vote: 2}}
+    weekly_builder:
+      period: weekly
+      type: PLACE
+      amount: 2000
+      name: 'Place 2,000 blocks'
+      reward: {keys: {vote: 2}}
+    weekly_playtime:
+      period: weekly
+      type: PLAYTIME
+      amount: 600
+      name: 'Play for 10 hours (not AFK)'
+      reward: {keys: {rare: 1}}
+    weekly_fisher:
+      period: weekly
+      type: FISH
+      amount: 75
+      name: 'Catch 75 fish'
+      reward: {keys: {vote: 2}}
+
+# Playtime (/playtime). Only active time counts: AFK minutes are skipped.
+# Milestones pay once each. 'commands' can promote a rank, for example:
+#   commands: ['lp user {player} parent add member']
+playtime:
+  enabled: true
+  milestones:
+    1h:
+      hours: 1
+      name: '&a1 hour'
+      broadcast: false
+      reward: {keys: {vote: 1}}
+    10h:
+      hours: 10
+      name: '&e10 hours'
+      reward: {money: 500, keys: {vote: 2}}
+    25h:
+      hours: 25
+      name: '&625 hours'
+      reward: {keys: {rare: 1}}
+    50h:
+      hours: 50
+      name: '&c50 hours'
+      reward: {keys: {rare: 2}}
+    100h:
+      hours: 100
+      name: '&d&l100 hours'
+      reward:
+        keys: {rare: 3}
+        # Free 'Veteran' chat tag; see cosmetics.tags.veteran.
+        commands: ['lp user {player} permission set servercore.cosmetic.veteran true']
+        label: '&6[Veteran] &fchat tag'
+
+# Cosmetics shop (/cosmetics): chat tags, chat colors and particle trails bought with money.
+# Every purchase is removed from the economy (a money sink).
+# price: 0 = free for anyone with 'permission'. A 'permission' with a price means only that rank can buy it.
+# Players with servercore.cosmetics.all own everything (staff).
+cosmetics:
+  enabled: true
+  # How often trails are drawn while the player moves (ticks, 20 = 1 second).
+  trail-interval-ticks: 3
+  tags:
+    monke:
+      name: '&6[Monke]'
+      tag: '&6[Monke]'
+      price: 5000
+    banana:
+      name: '&e[Banana]'
+      tag: '&e[&lBanana&e]'
+      price: 7500
+    grinder:
+      name: '&7[Grinder]'
+      tag: '&7[Grinder]'
+      price: 10000
+    rich:
+      name: '&a[$$$]'
+      tag: '&a[$$$]'
+      price: 50000
+    pvp:
+      name: '&c[PvP]'
+      tag: '&c[&4PvP&c]'
+      price: 15000
+    builder:
+      name: '&b[Builder]'
+      tag: '&b[Builder]'
+      price: 15000
+    veteran:
+      name: '&6[Veteran]'
+      tag: '&6[&lVeteran&6]'
+      price: 0
+      permission: servercore.cosmetic.veteran
+  chat-colors:
+    aqua: {name: '&bAqua', color: '&b', price: 10000, icon: INK_SACK, icon-data: 12}
+    green: {name: '&aGreen', color: '&a', price: 10000, icon: INK_SACK, icon-data: 10}
+    yellow: {name: '&eYellow', color: '&e', price: 10000, icon: INK_SACK, icon-data: 11}
+    pink: {name: '&dPink', color: '&d', price: 10000, icon: INK_SACK, icon-data: 9}
+    gold: {name: '&6Gold', color: '&6', price: 20000, icon: INK_SACK, icon-data: 14}
+    italic: {name: '&7&oItalic', color: '&7&o', price: 15000, icon: FEATHER}
+  trails:
+    hearts: {name: '&cHearts', effect: HEART, price: 25000, icon: RED_ROSE}
+    flames: {name: '&6Flames', effect: FLAME, price: 30000, icon: BLAZE_POWDER}
+    notes: {name: '&dMusic notes', effect: NOTE, price: 25000, icon: NOTE_BLOCK}
+    happy: {name: '&aHappy villager', effect: HAPPY_VILLAGER, price: 20000, icon: EMERALD}
+    magic: {name: '&5Magic', effect: WITCH_MAGIC, price: 35000, icon: POTION}
+    clouds: {name: '&fClouds', effect: CLOUD, price: 20000, icon: WOOL}
+    snow: {name: '&bSnow', effect: SNOWBALL_BREAK, price: 20000, icon: SNOW_BALL}
+    portal: {name: '&5Portal', effect: PORTAL, price: 40000, icon: OBSIDIAN}
+
+# Player reports (/report <player|bug> <reason>) and the staff queue (/reports).
+# Staff with servercore.reports.notify are alerted in-game.
+reports:
+  enabled: true
+  cooldown-seconds: 60
+  min-reason-length: 3
+  # Open reports one player can have at once (0 = no limit).
+  max-open-per-player: 3
+  # Post new reports to a Discord channel (webhook URL). Empty = off.
+  discord-webhook-url: ''
+
 # /store link (Tebex). Leave empty until your store is set up.
 store:
   url: ''
@@ -692,3 +919,5 @@ sounds:
   money-received: ORB_PICKUP
   bank: ORB_PICKUP
   success: LEVEL_UP
+  error: VILLAGER_NO
+  notify: NOTE_PLING

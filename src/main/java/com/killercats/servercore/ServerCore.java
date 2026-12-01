@@ -56,6 +56,15 @@ import com.killercats.servercore.punish.PunishCommands;
 import com.killercats.servercore.punish.PunishmentManager;
 import com.killercats.servercore.rules.RulesManager;
 import com.killercats.servercore.security.SecurityCheck;
+import com.killercats.servercore.cosmetics.CosmeticsCommand;
+import com.killercats.servercore.cosmetics.CosmeticsManager;
+import com.killercats.servercore.playtime.PlaytimeCommand;
+import com.killercats.servercore.playtime.PlaytimeManager;
+import com.killercats.servercore.quests.QuestCommand;
+import com.killercats.servercore.quests.QuestManager;
+import com.killercats.servercore.reports.ReportCommand;
+import com.killercats.servercore.reports.ReportManager;
+import com.killercats.servercore.reports.ReportsCommand;
 import com.killercats.servercore.vote.VoteCommand;
 import com.killercats.servercore.vote.VoteManager;
 import com.killercats.servercore.vote.VotifierHook;
@@ -95,6 +104,10 @@ public final class ServerCore extends JavaPlugin {
     private RulesManager rules;
     private CombatTag combat;
     private CrateManager crates;
+    private QuestManager quests;
+    private PlaytimeManager playtime;
+    private CosmeticsManager cosmetics;
+    private ReportManager reports;
 
     private EconomyService economy;
     private TransactionLogger transactions;
@@ -182,6 +195,19 @@ public final class ServerCore extends JavaPlugin {
         command("rules", new RulesManager.RulesCommand(this));
         command("crate", new CrateCommand(this));
         command("store", new StoreCommand(this));
+
+        // Quests are created first so the playtime counter can feed PLAYTIME quests.
+        quests = new QuestManager(this);
+        playtime = new PlaytimeManager(this);
+        cosmetics = new CosmeticsManager(this);
+        reports = new ReportManager(this);
+        register(quests, playtime, cosmetics, reports);
+        command("quests", new QuestCommand(this, quests));
+        command("playtime", new PlaytimeCommand(this, playtime));
+        command("cosmetics", new CosmeticsCommand(this, cosmetics));
+        command("report", new ReportCommand(this, reports));
+        command("reports", new ReportsCommand(this, reports));
+        Bukkit.getScheduler().runTaskLater(this, quests::purgeOld, 20L * 30);
         // Every plugin has loaded by the first tick, so the login/plugin check sees them all.
         Bukkit.getScheduler().runTask(this, security::logStartupReport);
 
@@ -269,6 +295,15 @@ public final class ServerCore extends JavaPlugin {
         if (combat != null) {
             combat.shutdown();
         }
+        if (playtime != null) {
+            playtime.shutdown();
+        }
+        if (quests != null) {
+            quests.shutdown();
+        }
+        if (cosmetics != null) {
+            cosmetics.shutdown();
+        }
         if (maintenance != null) {
             maintenance.shutdown();
         }
@@ -303,6 +338,8 @@ public final class ServerCore extends JavaPlugin {
 
     private void autosave() {
         players.saveDirty();
+        playtime.saveDirty();
+        quests.saveDirty();
         if (sell != null) {
             sell.save();
         }
@@ -324,6 +361,9 @@ public final class ServerCore extends JavaPlugin {
         rules.reload();
         combat.reload();
         crates.reload();
+        quests.reload();
+        playtime.reload();
+        cosmetics.reload();
         if (economy != null) {
             transactions.reload();
             bank.reload();
@@ -431,6 +471,22 @@ public final class ServerCore extends JavaPlugin {
 
     public CrateManager crates() {
         return crates;
+    }
+
+    public QuestManager quests() {
+        return quests;
+    }
+
+    public PlaytimeManager playtime() {
+        return playtime;
+    }
+
+    public CosmeticsManager cosmetics() {
+        return cosmetics;
+    }
+
+    public ReportManager reports() {
+        return reports;
     }
 
     public BackupManager backups() {

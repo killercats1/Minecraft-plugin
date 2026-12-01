@@ -191,7 +191,49 @@ public final class Database {
             st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_crate_blocks ("
                     + "location VARCHAR(128) NOT NULL PRIMARY KEY,"
                     + "crate VARCHAR(32) NOT NULL)");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_playtime ("
+                    + "uuid VARCHAR(36) NOT NULL PRIMARY KEY,"
+                    + "name VARCHAR(16),"
+                    + "minutes INT NOT NULL DEFAULT 0,"
+                    + "milestones VARCHAR(1024) NOT NULL DEFAULT '')");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_quests ("
+                    + "uuid VARCHAR(36) NOT NULL,"
+                    + "period VARCHAR(16) NOT NULL,"
+                    + "quest VARCHAR(64) NOT NULL,"
+                    + "progress INT NOT NULL DEFAULT 0,"
+                    + "done INT NOT NULL DEFAULT 0,"
+                    + "PRIMARY KEY (uuid, period, quest))");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_cosmetics ("
+                    + "uuid VARCHAR(36) NOT NULL,"
+                    + "cosmetic VARCHAR(64) NOT NULL,"
+                    + "bought BIGINT NOT NULL,"
+                    + "PRIMARY KEY (uuid, cosmetic))");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_cosmetic_active ("
+                    + "uuid VARCHAR(36) NOT NULL PRIMARY KEY,"
+                    + "tag VARCHAR(64) NOT NULL DEFAULT '',"
+                    + "color VARCHAR(64) NOT NULL DEFAULT '',"
+                    + "trail VARCHAR(64) NOT NULL DEFAULT '')");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS sc_reports ("
+                    + "id " + autoId + ","
+                    + "reporter VARCHAR(36) NOT NULL,"
+                    + "reporter_name VARCHAR(16) NOT NULL,"
+                    + "target VARCHAR(36),"
+                    + "target_name VARCHAR(16),"
+                    + "reason VARCHAR(255) NOT NULL,"
+                    + "world VARCHAR(64),"
+                    + "x DOUBLE NOT NULL DEFAULT 0,"
+                    + "y DOUBLE NOT NULL DEFAULT 0,"
+                    + "z DOUBLE NOT NULL DEFAULT 0,"
+                    + "created BIGINT NOT NULL,"
+                    + "status VARCHAR(16) NOT NULL,"
+                    + "handled_by VARCHAR(16),"
+                    + "handled_at BIGINT NOT NULL DEFAULT 0,"
+                    + "note VARCHAR(255)"
+                    + (mysql ? ", INDEX idx_sc_reports_status (status), INDEX idx_sc_reports_reporter (reporter)" : "")
+                    + ")");
             if (!mysql) {
+                st.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sc_reports_status ON sc_reports (status)");
+                st.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sc_reports_reporter ON sc_reports (reporter)");
                 st.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sc_pun_uuid ON sc_punishments (uuid, type)");
                 st.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sc_pun_ip ON sc_punishments (ip)");
                 st.executeUpdate("CREATE INDEX IF NOT EXISTS idx_sc_ips_ip ON sc_player_ips (ip)");

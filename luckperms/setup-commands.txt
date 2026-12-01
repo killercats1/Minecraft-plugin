@@ -220,6 +220,9 @@ lp group helper permission set servercore.punish true
 lp group helper permission set servercore.punish.mute true
 lp group helper permission set servercore.punish.history true
 lp group helper permission set servercore.punish.notify true
+lp group helper permission set servercore.reports true
+lp group helper permission set servercore.reports.notify true
+lp group helper permission set servercore.playtime.others true
 lp group helper permission set coreprotect.inspect true
 lp group helper permission set coreprotect.lookup true
 lp group helper permission set nocheatplus.notify true

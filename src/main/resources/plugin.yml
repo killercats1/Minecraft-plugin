@@ -90,6 +90,20 @@ commands:
   store:
     description: Link to the server store.
     aliases: [buy, donate]
+  quests:
+    description: Daily and weekly quests.
+    aliases: [quest, challenges]
+  playtime:
+    description: Playtime, top list and milestone rewards.
+    aliases: [pt]
+  cosmetics:
+    description: Chat tags, chat colors and particle trails.
+    aliases: [cosmetic, tags, trails]
+  report:
+    description: Report a player or a bug to staff.
+  reports:
+    description: Staff report queue.
+    aliases: [tickets]
 
 permissions:
   servercore.*:
@@ -132,6 +146,10 @@ permissions:
       servercore.punish.notify: true
       servercore.spawnprotection.bypass: true
       servercore.crate.admin: true
+      servercore.playtime.others: true
+      servercore.reports: true
+      servercore.reports.notify: true
+      servercore.reports.bypasscooldown: true
   servercore.player:
     description: All normal player features.
     default: true
@@ -161,6 +179,10 @@ permissions:
       servercore.announcer.receive: true
       servercore.vote: true
       servercore.crate: true
+      servercore.quests: true
+      servercore.playtime: true
+      servercore.cosmetics: true
+      servercore.report: true
   servercore.vote:
     description: Use /vote and /vote top.
     default: true
@@ -296,3 +318,30 @@ permissions:
   servercore.banknote.nofee:
     description: No banknote fee.
     default: false
+  servercore.quests:
+    description: Use /quests.
+    default: true
+  servercore.playtime:
+    description: Use /playtime, /playtime top and /playtime milestones.
+    default: true
+  servercore.playtime.others:
+    description: See another player's playtime.
+    default: op
+  servercore.cosmetics:
+    description: Use the /cosmetics shop.
+    default: true
+  servercore.cosmetics.all:
+    description: Own every paid cosmetic without buying it.
+    default: false
+  servercore.report:
+    description: Use /report.
+    default: true
+  servercore.reports:
+    description: View and close reports with /reports.
+    default: op
+  servercore.reports.notify:
+    description: Get told about new reports.
+    default: op
+  servercore.reports.bypasscooldown:
+    description: No /report cooldown or open-report limit.
+    default: op
